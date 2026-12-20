@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Señómetro</title>
+  <meta name="description" content="Reads Argentine truco signals (señas) from your face with your webcam, live in the browser. Calibrate, practise, and read your partner's cards.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 36'%3E%3Crect x='1' y='1' width='22' height='34' rx='3' fill='%23f7f0dd' stroke='%231a120b' stroke-width='2'/%3E%3Ctext x='12' y='24' font-size='16' text-anchor='middle' fill='%23d62828' font-family='Georgia'%3E1%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Familjen+Grotesk:wght@400;500;600;700&family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Ornaments, drawn once and reused: a fileteado corner (voluta) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="voluta" viewBox="0 0 100 100" overflow="visible">
+      <g fill="none" stroke-linecap="round">
+        <path d="M10 96 C10 44 44 10 96 10" stroke="#1a120b" stroke-width="13"/>
+        <path d="M96 10 C112 10 113 30 99 31 C89 32 87 21 94 20" stroke="#1a120b" stroke-width="10"/>
+        <path d="M10 96 C10 112 30 113 31 99 C32 89 21 87 20 94" stroke="#1a120b" stroke-width="10"/>
+        <path d="M10 96 C10 44 44 10 96 10" stroke="#2a9d5c" stroke-width="8"/>
+        <path d="M96 10 C112 10 113 30 99 31 C89 32 87 21 94 20" stroke="#2a9d5c" stroke-width="5.5"/>
+        <path d="M10 96 C10 112 30 113 31 99 C32 89 21 87 20 94" stroke="#2a9d5c" stroke-width="5.5"/>
+        <path d="M15 86 C16 47 47 16 86 15" stroke="#a9e8c2" stroke-width="2"/>
+        <path d="M30 84 C30 53 53 30 84 30" stroke="#1a120b" stroke-width="11"/>
+        <path d="M30 84 C30 53 53 30 84 30" stroke="#d62828" stroke-width="7"/>
+        <path d="M33 77 C35 55 55 35 77 33" stroke="#ffc2b8" stroke-width="1.6"/>
+      </g>
+      <path d="M5 5 C28 5 42 18 38 34 C34 45 18 42 12 32 C7 24 5 14 5 5 Z" fill="#f6c445" stroke="#1a120b" stroke-width="3"/>
+      <path d="M10 10 C20 16 27 24 31 32" stroke="#d62828" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <circle cx="51" cy="51" r="7.5" fill="#1d4e89" stroke="#1a120b" stroke-width="3"/>
+      <circle cx="49" cy="48.5" r="2.2" fill="#d7e8ff"/>
+    </symbol>
+  </svg>
+
+  <header class="top">
+    <div class="brand">
+      <h1 class="ribbon-title">
+        <svg class="ribbon" viewBox="0 0 700 150" role="img" aria-label="Señómetro">
+          <path d="M8 70 L86 70 L86 130 L8 130 L30 100 Z" fill="#a81e1e" stroke="#1a120b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M692 70 L614 70 L614 130 L692 130 L670 100 Z" fill="#a81e1e" stroke="#1a120b" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M62 112 L86 130 L86 104 Z" fill="#6e1111" stroke="#1a120b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M638 112 L614 130 L614 104 Z" fill="#6e1111" stroke="#1a120b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M60 44 Q350 14 640 44 L640 112 Q350 82 60 112 Z" fill="#d62828" stroke="#1a120b" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M74 54 Q350 26 626 54" stroke="#f6c445" stroke-width="3" fill="none"/>
+          <path d="M74 102 Q350 74 626 102" stroke="#f6c445" stroke-width="3" fill="none"/>
+          <path id="ribbonLine" d="M90 96 Q350 64 610 96" fill="none"/>
+          <text font-size="60" text-anchor="middle" class="ribbon-text">
+            <textPath href="#ribbonLine" startOffset="50%">Señómetro</textPath>
+          </text>
+        </svg>
+      </h1>
+      <p class="tagline" data-i18n="tagline">Leé las señas del truco con la cámara</p>
+    </div>
+    <nav class="switches">
+      <div class="seg" role="group" aria-label="Fuente de video / Video source">
+        <button type="button" data-source="camera" data-i18n="srcCamera">Cámara</button>
+        <button type="button" data-source="demo" data-i18n="srcDemo">Demo sin cámara</button>
+      </div>
+      <div class="seg" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es">ES</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="filete">
+        <svg class="corner tl"><use href="#voluta"/></svg>
+        <svg class="corner tr"><use href="#voluta"/></svg>
+        <svg class="corner bl"><use href="#voluta"/></svg>
+        <svg class="corner br"><use href="#voluta"/></svg>
+
+        <div class="viewport" id="viewport">
+          <video id="video" playsinline muted></video>
+          <div id="demoFace" class="demo-face" hidden></div>
+
+          <div id="startOverlay" class="overlay start">
+            <div class="shuffle" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="start-title" data-i18n="startTitle">¿Jugamos un truco?</p>
+            <button type="button" id="startBtn" class="btn primary big" data-i18n="startCamera">Encender cámara</button>
+            <button type="button" id="demoBtn" class="btn ghost" data-i18n="srcDemo">Demo sin cámara</button>
+            <p id="startMsg" class="overlay-msg" data-i18n="startNote">Todo corre en tu navegador.</p>
+          </div>
+
+          <div id="recOverlay" class="overlay rec" hidden>
+            <div class="rec-card" id="recCard"></div>
+            <div class="rec-text">
+              <span id="recPhase" class="rec-phase"></span>
+              <strong id="recHow"></strong>
+              <span id="recName"></span>
+              <div class="rec-bar"><i id="recProgress"></i></div>
+              <button type="button" id="recCancel" class="btn ghost small" data-i18n="calCancel">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="flash" class="flash" hidden></div>
+
+          <div class="hud">
+            <span id="faceDot" class="dot"></span>
+            <span id="liveLabel" class="live"></span>
+            <span class="conf" aria-hidden="true"><i id="confBar"></i></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="demoPad" class="pad" hidden>
+        <p class="note" data-i18n="demoNote"></p>
+        <div id="padButtons" class="pad-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="hand-tabs" role="tablist">
+        <button type="button" role="tab" class="tab-card" data-tab="calibrate" data-suit="oro">
+          <span class="tc-num">1</span><span class="tc-suit"></span><span class="tc-name" data-i18n="tabCalibrate">Calibrar</span>
+        </button>
+        <button type="button" role="tab" class="tab-card" data-tab="practice" data-suit="basto">
+          <span class="tc-num">2</span><span class="tc-suit"></span><span class="tc-name" data-i18n="tabPractice">Practicar</span>
+        </button>
+        <button type="button" role="tab" class="tab-card" data-tab="read" data-suit="espada">
+          <span class="tc-num">3</span><span class="tc-suit"></span><span class="tc-name" data-i18n="tabRead">Leer señas</span>
+        </button>
+      </div>
+
+      <div class="paper">
+        <div class="pane" id="pane-calibrate" role="tabpanel">
+          <h2 data-i18n="calTitle">Enseñale tu cara</h2>
+          <p data-i18n="calIntro"></p>
+          <div class="row-actions">
+            <button type="button" id="calAll" class="btn primary" data-i18n="calAll">Calibrar todo</button>
+            <button type="button" id="calExport" class="btn ghost" data-i18n="calExport">Descargar datos</button>
+            <label class="btn ghost file"><span data-i18n="calImport">Cargar datos</span><input id="calImport" type="file" accept="application/json,.json"></label>
+            <button type="button" id="calClear" class="btn ghost" data-i18n="calClear">Borrar todo</button>
+          </div>
+          <p id="calMsg" class="msg" role="status"></p>
+          <ul id="calList" class="cal-list"></ul>
+        </div>
+
+        <div class="pane" id="pane-practice" role="tabpanel" hidden>
+          <h2 data-i18n="prTitle">Practicá tus señas</h2>
+          <p id="prIntro"></p>
+          <div id="prSetup" class="row-actions">
+            <label class="field"><span data-i18n="prRounds">Partida a</span>
+              <select id="prRounds"><option>5</option><option selected>15</option><option>30</option></select>
+            </label>
+            <label class="check"><input type="checkbox" id="prHint"><span data-i18n="prHint">Mostrar pista</span></label>
+            <button type="button" id="prStart" class="btn primary" data-i18n="prStart">Repartir</button>
+          </div>
+          <p id="prMsg" class="msg" role="status"></p>
+          <div id="prPlay" class="pr-play" hidden>
+            <div class="pr-top"><span id="prScore" class="pr-score"></span><span class="pr-timer"><i id="prTimer"></i></span></div>
+            <div class="pr-deal">
+              <div>
+                <p class="pr-ask" data-i18n="prTarget">Hacé la seña de</p>
+                <div class="pr-card" id="prCard"></div>
+              </div>
+              <div class="anotador" id="prTally"></div>
+            </div>
+            <p class="pr-name" id="prName"></p>
+            <p class="pr-hint" id="prHowText"></p>
+            <p class="pr-feedback" id="prFeedback" role="status"></p>
+          </div>
+          <div id="prResult" class="pr-result" hidden></div>
+        </div>
+
+        <div class="pane" id="pane-read" role="tabpanel" hidden>
+          <h2 data-i18n="rdTitle">Leé las señas de tu compañero</h2>
+          <p data-i18n="rdIntro"></p>
+          <div class="hand" id="hand"></div>
+          <p class="verdict" id="verdict" role="status"></p>
+          <div class="row-actions">
+            <button type="button" id="rdNew" class="btn ghost" data-i18n="rdNew">Nueva mano</button>
+            <span id="envidoChip" class="chip" data-i18n="rdEnvido" hidden>Tiene envido</span>
+          </div>
+          <h3 data-i18n="rdLog">Señas vistas</h3>
+          <ol id="rdLog" class="log"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="machine">
+      <div class="chalkboard">
+        <h2 data-i18n="machine">Lo que ve la máquina</h2>
+        <p class="note" id="machineNote"></p>
+        <div id="bars" class="bars"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="footer"></p>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

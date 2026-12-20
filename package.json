@@ -1,0 +1,15 @@
+{
+  "name": "senometro",
+  "version": "1.0.0",
+  "description": "Reads Argentine truco signals (señas) from your face, live in the browser.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve ."
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
